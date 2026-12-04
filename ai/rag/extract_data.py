@@ -7,14 +7,12 @@ import django
 from pathlib import Path
 
 # Resolve project directories
-BASE_DIR = Path(__file__).resolve().parent
-SRC_DIR = BASE_DIR.parent / "src"
+BASE_DIR = Path(__file__).resolve().parents[2]
 
-# Add Django project directory to Python import path
-sys.path.insert(0, str(SRC_DIR))
+sys.path.insert(0, str(BASE_DIR))
 
 # Configure Django
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "unknown.settings")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 django.setup()
 
@@ -22,7 +20,7 @@ from upload_video.models import Series_Name
 
 
 # Output directory
-OUTPUT_DIR = BASE_DIR / "data"
+OUTPUT_DIR = BASE_DIR / "data" / "movies"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 OUTPUT_FILE = OUTPUT_DIR / "movies.json"

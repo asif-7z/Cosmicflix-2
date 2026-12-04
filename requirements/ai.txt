@@ -1,0 +1,7 @@
+sentence-transformers==6.3.0
+faiss-cpu==1.16.0
+numpy==2.5.5
+transformers==5.25.1
+accelerate==1.16.0
+bitsandbytes==0.50.2
+huggingface-hub==2.5.0

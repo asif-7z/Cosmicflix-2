@@ -1,41 +1,39 @@
 
-# Python
+# Python bytecode and environments
 __pycache__/
 *.py[cod]
 *$py.class
 *.pyd
-
-# Virtual environments
 .venv/
 .venv-rag/
 venv/
 env/
 ENV/
 
-# Environment variables and secrets
+# Secrets and local environment
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 
-# Django
+# Local databases and uploaded media
 *.log
 local_settings.py
-db.sqlite3
-db.sqlite3-journal
+*.sqlite3
+*.sqlite3.backup
+*.sqlite3-journal
+*.db
+static_cdn/media/
 media/
-static_cdn/
 
-# Generated static files
-src/staticfiles/
+# Generated static output
+static_cdn/static/
 
-# RAG generated data
-rag/data/
-rag/indexes/
+# Generated RAG artifacts and model caches
+data/movies/movies.json
+data/faiss/
 faiss_index/
-
-# Machine learning models and caches
 models/
 .cache/
 huggingface/
@@ -46,23 +44,15 @@ transformers_cache/
 *.pth
 *.onnx
 
-# Jupyter
+# IDE, test and build output
 .ipynb_checkpoints/
-
-# IDEs
 .vscode/
 .idea/
-
-# Windows
-Thumbs.db
-Desktop.ini
-
-# Testing and coverage
 .pytest_cache/
 .coverage
 htmlcov/
-
-# Build files
 build/
 dist/
 *.egg-info/
+Thumbs.db
+Desktop.ini

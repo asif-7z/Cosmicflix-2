@@ -1,0 +1,28 @@
+pipeline {
+    agent any
+
+    environment {
+        DJANGO_SECRET_KEY = 'ci-only-not-a-deployment-secret'
+        DJANGO_DEBUG = 'False'
+        DJANGO_ALLOWED_HOSTS = 'localhost,127.0.0.1'
+    }
+
+    stages {
+        stage('Install dependencies') {
+            steps {
+                sh 'python3 -m pip install -r requirements.txt'
+            }
+        }
+        stage('Django checks and tests') {
+            steps {
+                sh 'python3 manage.py check'
+                sh 'python3 manage.py test'
+            }
+        }
+        stage('Docker build') {
+            steps {
+                sh 'docker build -t cosmicflix:${BUILD_NUMBER} .'
+            }
+        }
+    }
+}

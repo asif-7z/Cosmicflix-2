@@ -1,0 +1,35 @@
+{% extends "base.html"%}
+{%block asif%}
+<style>
+   .clr{
+    background-color: aliceblue;
+    border-radius: 25px;
+    justify-items:center;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    
+   }
+
+   .clr button{
+    margin-left: 40%;
+   }
+   
+</style>
+
+{% if user.is_superuser %}
+<div class="clr">
+<form method="POST" enctype='multipart/form-data' action=".">{% csrf_token%}
+{{poster}}
+{{file}}
+        <br>
+<button type="submit" class="btn btn-success" >upload</button>
+</form>
+{%else%}
+<script type="text/javascript">
+    window.location.href = "/";
+    </script>
+{%endif%}
+</div>
+
+
+{%endblock%}

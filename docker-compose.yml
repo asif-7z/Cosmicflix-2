@@ -1,0 +1,16 @@
+
+services:
+  web:
+    build: .
+    container_name: cosmicflix
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./src/.env
+    volumes:
+      # Preserve your existing SQLite database
+      - ./src/db.sqlite3:/app/src/db.sqlite3
+
+      # Preserve your existing uploaded images and videos
+      - ./static_cdn/media:/app/static_cdn/media
+    restart: unless-stopped

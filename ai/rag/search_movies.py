@@ -7,10 +7,10 @@ from pathlib import Path
 from sentence_transformers import SentenceTransformer
 
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 
-INDEX_FILE = BASE_DIR / "indexes" / "faiss.index"
-METADATA_FILE = BASE_DIR / "indexes" / "metadata.json"
+INDEX_FILE = BASE_DIR / "data" / "faiss" / "faiss.index"
+METADATA_FILE = BASE_DIR / "data" / "faiss" / "metadata.json"
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 

@@ -8,10 +8,10 @@ from sentence_transformers import SentenceTransformer
 
 
 # Paths
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 
-DATA_FILE = BASE_DIR / "data" / "movies.json"
-INDEX_DIR = BASE_DIR / "indexes"
+DATA_FILE = BASE_DIR / "data" / "movies" / "movies.json"
+INDEX_DIR = BASE_DIR / "data" / "faiss"
 
 INDEX_DIR.mkdir(parents=True, exist_ok=True)
 

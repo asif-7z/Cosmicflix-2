@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block asif %}
+
+<style>
+    .bki{
+        padding-bottom: 20%;
+    }
+</style>
+<div class="bki">
+<br>
+
+<div class="row">
+    <h2 style="text-align: center;">My list:</h2>
+    <br>
+    <br>
+{%for list in ml %}
+
+{% include "home-inline.html" with i=list.my_list %}
+
+{%endfor%}
+</div>
+ </div>
+
+{% endblock %}
