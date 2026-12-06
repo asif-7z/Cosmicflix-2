@@ -1,5 +1,5 @@
 
-from rag.llm import generate_text
+from .llm import generate_text
 
 
 SYSTEM_PROMPT = """
