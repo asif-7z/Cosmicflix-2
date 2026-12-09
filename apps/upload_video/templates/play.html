@@ -1,61 +1,192 @@
 {% extends "base.html"%}
+{% load static %}
 {%block asif%}
 {%if play%}
 <div class="bck">
-<div id="vh"  class="vcont">
-<div class="row">
-  <div class="item-li">
-    <video style="border-radius: 25px; border: none; margin-top: 2%;margin-bottom: 2%;margin-left: 2%; height:auto; width: 50%;"
-      width="200px" height="align-top"  autoplay="autoplay" controls="controls" preload="preload">
-    <source src="{{play.file.url}}" type="video/mp4"></source>
-    </video>
-    <div class="vertical-line"></div>
-    {% if play.series.type == "series" %}
-    <!-- <div class="container"> -->
-      <!-- List of items -->
-      <div class="item-list">
-        <ul id="item-list">
-
-          
-          <h2 id="li-s">Episodes :</h2>
-          <div class="scroll-container">
-        {% for i in list %}
-        
-        
-        
-         <!-- {% include "list-inline.html"  with object=i  %} -->
-
-        
-          <li class="scroll-item"><a href="/play/{{i.slug}}" class="li-title">{{i.title}}</a></li>
-          {% endfor%}
-          </div>
-        </ul>
-
+<section id="vh" class="playback-layout{% if play.series.type == 'series' %} series-playback{% else %} movie-playback{% endif %}">
+  <div class="item-li{% if play.series.type == 'series' %} has-episodes{% endif %}">
+    <section class="cf-player" id="cf-player" data-user-id="{{ request.user.pk }}" aria-label="Video player">
+      <video id="cosmic-player" tabindex="0"{% if play.image %} poster="{{ play.image.url }}"{% endif %} data-hls-url="{{ hls_playlist_url }}"
+        data-progress-url="{% url 'watch_progress' play.id %}"
+        data-position="{{ watch_progress.position_seconds }}" data-duration="{{ watch_progress.duration_seconds }}"
+        data-revision="{{ watch_progress.revision }}"
+        data-intro-start="{{ play.intro_start_seconds|default_if_none:'' }}"
+        data-intro-end="{{ play.intro_end_seconds|default_if_none:'' }}"
+        data-recap-start="{{ play.recap_start_seconds|default_if_none:'' }}"
+        data-recap-end="{{ play.recap_end_seconds|default_if_none:'' }}"
+        autoplay controls playsinline preload="metadata">
+        <source src="{% url 'video_stream' play.id %}"{% if source_content_type %} type="{{ source_content_type }}"{% endif %}>
+        {% for subtitle in subtitles %}
+        <track id="subtitle-track-{{ subtitle.id }}" data-subtitle-id="{{ subtitle.id }}"
+          kind="subtitles" src="{% url 'subtitle_file' subtitle.id %}"
+          srclang="{{ subtitle.language_code }}"
+          label="{{ subtitle.label|default:subtitle.language_code }}"
+          {% if subtitle.id == default_subtitle %}default{% endif %}>
+        {% endfor %}
+      </video>
+      <div class="cf-loading" id="cf-loading" role="status" aria-live="polite" hidden>
+        <span class="cf-spinner" aria-hidden="true"></span><span>Loading videoâ€¦</span>
       </div>
-      <!-- </div> -->
-      
-      
+      <div class="cf-error" id="cf-error" role="alert" hidden>
+        This video could not be played. Please try again later.
+      </div>
+      {% if next_episode %}
+      <section class="cf-next" id="cf-next" data-next-url="/play/{{ next_episode.slug }}/" aria-labelledby="cf-next-title" hidden>
+        <span class="cf-next-kicker">Up next</span>
+        <h2 id="cf-next-title">{{ next_episode.title }}</h2>
+        <p>{{ play.series.Name }}{% if next_episode.season_number != None %} Â· Season {{ next_episode.season_number }}{% endif %}{% if next_episode.episode_number != None %} Â· Episode {{ next_episode.episode_number }}{% endif %}</p>
+        <p class="cf-next-countdown" id="cf-next-countdown">Starting in <strong>10</strong> seconds</p>
+        <div class="cf-next-actions">
+          <button type="button" data-next-play>Play Next Episode</button>
+          <button type="button" data-next-cancel>Cancel</button>
+        </div>
+      </section>
       {% endif %}
-    
+      <div class="cf-skip-actions" aria-live="polite">
+        <button type="button" id="cf-skip-intro" hidden>Skip Intro</button>
+        <button type="button" id="cf-skip-recap" hidden>Skip Recap</button>
+      </div>
+      <div class="cf-center-controls" aria-label="Playback controls">
+        <button type="button" data-action="back" aria-label="Rewind 10 seconds" title="Rewind 10 seconds">âˆ’10</button>
+        <button type="button" class="cf-play" data-action="play" aria-label="Play" title="Play">Play</button>
+        <button type="button" data-action="forward" aria-label="Forward 10 seconds" title="Forward 10 seconds">+10</button>
+      </div>
+      <div class="cf-controls" id="cf-controls">
+        <div class="cf-bottom-controls">
+          <input class="cf-timeline" id="cf-timeline" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek video">
+          <div class="cf-control-row">
+            <div class="cf-control-group">
+              <button type="button" data-action="play" aria-label="Play" title="Play">Play</button>
+              <button type="button" data-action="mute" aria-label="Mute" title="Mute">Mute</button>
+              <input class="cf-volume" id="cf-volume" type="range" min="0" max="1" value="1" step="0.05" aria-label="Volume">
+              <span class="cf-time"><span id="cf-current">0:00</span> / <span id="cf-duration">0:00</span></span>
+            </div>
+            <div class="cf-control-group">
+              <details class="cf-settings" id="cf-settings">
+                <summary aria-label="Player settings">Settings</summary>
+                <div class="cf-settings-menu">
+                  <label for="cf-speed">Playback speed</label>
+                  <select id="cf-speed" aria-label="Playback speed">
+                    <option value="0.5">0.5Ã—</option>
+                    <option value="0.75">0.75Ã—</option>
+                    <option value="1" selected>1Ã—</option>
+                    <option value="1.25">1.25Ã—</option>
+                    <option value="1.5">1.5Ã—</option>
+                    <option value="2">2Ã—</option>
+                  </select>
+                  {% if hls_quality_options %}
+                  <label for="cf-quality">Video quality</label>
+                  <select id="cf-quality" aria-label="Video quality" hidden>
+                    <option value="auto" data-native-url="{{ hls_playlist_url }}" selected>Auto</option>
+                    {% for quality in hls_quality_options %}
+                    <option value="native-{{ quality.height }}" data-native-url="{{ quality.url }}">{{ quality.height }}p</option>
+                    {% endfor %}
+                  </select>
+                  {% endif %}
+                  {% if subtitles %}
+                  <label for="cf-subtitles">Subtitles</label>
+                  <select id="cf-subtitles" aria-label="Subtitle language">
+                    <option value="off"{% if default_subtitle == None %} selected{% endif %}>Off</option>
+                    {% for subtitle in subtitles %}
+                    <option value="{{ subtitle.id }}"{% if subtitle.id == default_subtitle %} selected{% endif %}>
+                      {{ subtitle.label|default:subtitle.language_code }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                  <label for="cf-subtitle-size">Subtitle size</label>
+                  <select id="cf-subtitle-size" aria-label="Subtitle size">
+                    <option value="small">Small</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="large">Large</option>
+                  </select>
+                  {% endif %}
+                </div>
+              </details>
+              <button type="button" data-action="pip" aria-label="Picture in picture" title="Picture in picture">PiP</button>
+              <button type="button" data-action="fullscreen" aria-label="Enter fullscreen" title="Fullscreen">Fullscreen</button>
+              {% if play.series.type == "series" %}<button type="button" id="cf-autoplay-toggle" aria-pressed="true">Autoplay On</button>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="playback-title">
+      <span class="eyebrow">{% if play.series.type == "series" %}Now playing{% else %}Now watching{% endif %}</span>
+      <h1>{{ play.series.Name }}</h1>
+      {% if play.series.type == "series" %}
+      <p class="cf-episode-meta">{{ play.title }}{% if play.season_number != None %} Â· Season {{ play.season_number }}{% endif %}{% if play.episode_number != None %} Â· Episode {{ play.episode_number }}{% endif %}</p>
+      {% else %}<p class="cf-episode-meta">{{ play.title }}</p>{% endif %}
+    </section>
+    <section class="playback-description card border-dark mb-3" aria-label="Video information">
+      <div class="card-body">
+        {% if play.series.type == "series" %}<h2 class="card-title">{{ play.series.Name }}: {{ play.title }}</h2>
+        {% else %}<h2 class="card-title">{{ play.series.Name }}</h2>{% endif %}
+        <p class="card-text">{{ play.content }}</p>
+        <p class="card-text"><small class="text-muted">{{ play.time_stamp }}</small></p>
+      </div>
+    </section>
+    {% if user.is_superuser %}
+    <div class="playback-admin-actions">
+      <a class="btn btn-outline-secondary" href="{{ play.edit_url }}">Edit</a>
+      <a class="btn btn-outline-danger" href="{{ play.delete_url }}">Delete</a>
     </div>
-</div>
-<div id="pl">
-  <h1>{{play.title}}</h1>
-</div>
-</div>
-<hr class="solid">
-<div class="card border-dark mb-3">
-  <div class="card-body">
-    {% if play.series.type == "series" %}
-    <h5 class="card-title">{{play.series.Name}} : {{play.title}}</h5>
-    {%else%}
-    <h5 class="card-title">{{play.series.Name}}</h5>
-    {%endif%}
-    <p class="card-text">{{play.content}}</p>
-    <p class="card-text"><small class="text-muted">{{play.time_stamp}}</small></p>
+    {% endif %}
   </div>
-</div>
-</div>
+  <aside class="playback-sidebar">
+    {% if play.series.type == "series" %}
+      <section class="item-list" aria-labelledby="li-s">
+        <h2 id="li-s">Episodes</h2>
+        <div class="scroll-container episode-scroll-container">
+          <ul id="item-list" class="episode-list">
+            {% for i in list %}
+            <li class="episode-card{% if i.id == play.id %} active{% endif %}">
+              <a href="/play/{{ i.slug }}/" class="episode-link"{% if i.id == play.id %} aria-current="page"{% endif %}>
+                <span class="episode-thumbnail">
+                  {% if i.thumbnail_url %}<img src="{{ i.thumbnail_url }}" alt="" loading="lazy" decoding="async">
+                  {% elif i.image %}<img src="{{ i.image.url }}" alt="" loading="lazy" decoding="async">
+                  {% elif play.series.poster %}<img src="{{ play.series.poster.url }}" alt="" loading="lazy" decoding="async">
+                  {% else %}<span class="episode-thumbnail-fallback" aria-hidden="true">{{ play.series.Name }}</span>{% endif %}
+                  <span class="episode-play-icon" aria-hidden="true">&#9654;</span>
+                </span>
+                <span class="episode-copy">
+                  <span class="episode-number">{% if i.season_number != None and i.episode_number != None %}S{{ i.season_number }} &middot; E{{ i.episode_number }}{% else %}Episode{% endif %}</span>
+                  <strong class="episode-title">{{ i.title }}</strong>
+                  {% if i.duration_label %}<small class="episode-duration">{{ i.duration_label }}</small>{% endif %}
+                  {% if i.progress_percent %}<span class="episode-progress" role="progressbar" aria-label="{{ i.progress_percent }}% watched" aria-valuenow="{{ i.progress_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ i.progress_percent }}%"></span></span>{% endif %}
+                  {% if i.id == play.id %}<span class="episode-playing">Playing</span>{% endif %}
+                </span>
+              </a>
+            </li>
+            {% empty %}<li class="episode-empty">No episodes available.</li>{% endfor %}
+          </ul>
+        </div>
+      </section>
+      <section class="series-recommendations related-recommendations" aria-labelledby="series-related-title">
+        <h2 id="series-related-title">More like this</h2>
+        <div class="series-recommendations-scroll">
+          <div class="related-grid">
+            {% for r in rec %}{% include "home-inline.html" with i=r %}{% empty %}<p class="empty-state">No recommendations available.</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+    {% else %}
+      <section class="related-recommendations" aria-labelledby="related-title">
+        <h2 id="related-title">Up next</h2>
+        <div class="related-grid">
+          {% for r in rec %}{% include "home-inline.html" with i=r %}{% empty %}<p class="empty-state">No recommendations available.</p>{% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </aside>
+</section>
+{% include "reviews/section.html" %}
+ </div>
+<link rel="stylesheet" href="{% static 'css/player.css' %}">
+<script src="{% static 'js/player-hls.js' %}" defer></script>
+<script src="{% static 'js/player-controls.js' %}" defer></script>
+<script src="{% static 'js/player-episodes.js' %}" defer></script>
+<script src="{% static 'js/player-subtitles.js' %}" defer></script>
+<script src="{% static 'js/player-progress.js' %}" defer></script>
 <script>
   document.querySelectorAll('.item-list li a').forEach(anchor => {
     anchor.addEventListener('click', function(event) {
@@ -103,191 +234,7 @@ console.log(compareInnerHTMLByClass('card-title', 'li-title')); // true
 
 
 
-{% if user.is_superuser %}
-<button class="btn btn-outline-secondary" type="button"><a href="{{play.edit_url}}">edit</a></button>
-<button type="button" class="btn btn-outline-danger"><a href="{{play.delete_url}}">delete</a></button>
 {% endif %}
-
-{%endif%}
-
-
-
-<!-- <div class="row">
-  {% if play.series.type == "series" %}
-  <h1 id="li-s">list :</h1>
-{% for i in list %}
-
-
-
- {% include "list-inline.html"  with object=i  %}
-
-{% endfor%}
-{% endif %}
-</div> -->
-<hr class="solid">
-<div class="sec-container">
-  <div class="bck">
-      <h3 style="text-align: center; color: gray;">More like this :</h3>
-      <div class="row">
-          {% for r in rec %}
-              {% include "home-inline.html" with i=r %}
-          {% endfor %}
-      </div>
-  </div>
-  
-  <div class="m_container">
-      <h3>Most Watched:</h3>
-      <div id="most-watched-items">
-          {% for m_list in movies %}
-              <div class="most-watched-item">
-                  {% include "most_watched.html" with movie=m_list %}
-              </div>
-          {% endfor %}
-      </div>
-      <button id="show-more-btn" onclick="showAllItems()">Show More</button>
-  </div>
-</div>
-
-
-
-
-
-
-
-
-<style>
-
-
-
-.sec-container {
-    display: flex;
-    justify-content: space-between; /* Distribute space between elements */
-    align-items: flex-start; /* Align items to the top */
-    padding: 10px;
-}
-
-.sec_container > .bck {
-    width: 50%; /* Adjust width for "More like this" section */
-}
-
-.m_container {
-    width: 20%; /* Adjust width for "Most Watched" */
-    background-color: #000000; /* Optional background to distinguish section */
-    padding: 20px;
-    color: gray;
-    padding-top: 0%;
-    padding-bottom: 0%;
-    border-radius: 25px;
-    margin-left: 1px;
-    margin-right: 3px;
-
-}
-
-
-
-.row {
-    display: flex;
-    flex-wrap: wrap; /* Ensure content wraps properly */
-}
-
-.most-watched-item {
-    display: none; /* Initially hide all items */
-}
-
-.most-watched-item.visible {
-    display: block; /* Show the visible items */
-}
-
-/* Show only the first 3 items initially */
-.m_container #most-watched-items .most-watched-item:nth-child(-n+1) {
-    display: block;
-}
-
-#show-more-btn {
-    margin-top: 10px;
-    margin-bottom: 35px;
-    border-radius: 25px;
-    width: 100%;
-    padding: 10px 20px;
-    background-color:yellow;
-    color: rgb(0, 0, 0);
-    border: none;
-    cursor: pointer;
-}
-
-#show-more-btn:hover {
-    background-color: #050505;
-    color: gray;
-}
-
-
-</style>
-
-<script>
-  function showAllItems() {
-      const items = document.querySelectorAll('.most-watched-item');
-      items.forEach(item => {
-          item.classList.add('visible'); // Make all items visible
-      });
-      
-      // Optionally, hide the button after showing all items
-      document.getElementById('show-more-btn').style.display = 'none';
-  }
-  </script>
-  
-<hr class="solid">
-
-    <style>
-    .solid {
-      border-top: 3px solid #fdfdfd;
-       /* border-radius: 5px; */
-    }
-    .item-li{
-      display: flex;
-    }
-  </style>
-
-
-<div class="col-6 col-md-5  mb-2 mx-auto">
-    <div class="row">
-  <div class="card">
-    <div class="card-body">
-    <h3>Comment Section</h3>
-  
-  <form method="POST" action="."> {% csrf_token %}
-  
-      <div class="form-group">
-          <label for="exampleFormControlTextarea1"></label>
-          <textarea class="form-control" name="text"  id="exampleFormControlTextarea1" plarows="3" placeholder="Enter text here"></textarea>
-        </div>
-  
-          <div class="form-group">
-              <label for="exampleFormControlInput1"></label>
-              <input type="text" class="form-control" name="username" id="exampleFormControlInput1" placeholder="User Name">
-            </div>
-  
-            <div class="form-group">
-              <label for="exampleFormControlInput1"></label>
-              <input type="email" class="form-control"  name="email" id="exampleFormControlInput1" placeholder="Email">
-            </div>
-            
-            <div class="form-group">
-              <label for="exampleFormControlTextarea1"></label>
-              <textarea class="form-control" name="title"  id="exampleFormControlTextarea1" rows="3">{{objects.get_title}}</textarea>
-            </div>
-
-            
-      
-            
-      <br>
-      
-      <div>
-      <button type="submit" class="btn btn-outline-secondary" >send</button>
-      </div>
-  </form>
-  </div>
-    </div></div></div>
-   
 {%endblock%}
 
 

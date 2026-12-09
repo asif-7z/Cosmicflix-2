@@ -1,41 +1,50 @@
-{% extends "base.html"%}
-{%block asif%}
-<div class="cont">
-    
-    <img class="poster" src="{{poster}}">
-    <div class="cent">
+{% extends "base.html" %}
+{% load static %}
+{% block asif %}
+<main class="browse-episodes">
+  <section class="browse-series-hero" aria-labelledby="browse-series-title">
+    {% if series.poster %}<img class="browse-series-hero-art" src="{{ series.poster.url }}" alt="" fetchpriority="high">{% endif %}
+    <div class="browse-series-hero-shade"></div>
+    <div class="browse-series-hero-content">
+      <span class="eyebrow">CosmicFlix Series</span>
+      <h1 id="browse-series-title">{{ series.Name }}</h1>
+      {% if series.genre %}<p class="browse-series-genre">{{ series.genre }}</p>{% endif %}
+      <div class="browse-series-meta">
+        {% if rating_count %}<span class="browse-series-rating"><span aria-hidden="true">★</span> {{ rating_average|floatformat:1 }} <small>({{ rating_count }} rating{{ rating_count|pluralize }})</small></span>{% endif %}
+        {% if series.time_stamp %}<span>Added {{ series.time_stamp|date:"Y" }}</span>{% endif %}
+        <span>{{ episode_count }} episode{{ episode_count|pluralize }}</span>
+      </div>
+      {% if series.detail %}<p class="browse-series-description">{{ series.detail }}</p>{% endif %}
+      <div class="browse-series-actions">
+        {% if continue_episode %}
+          <a class="cf-action-primary" href="{{ continue_episode.get_url }}">▶ Continue Watching</a>
+          <span class="browse-resume-label">{{ continue_episode.title }}{% if continue_episode.progress_percent %} · {{ continue_episode.progress_percent }}% watched{% endif %}</span>
+        {% elif first_episode %}
+          <a class="cf-action-primary" href="{{ first_episode.get_url }}">▶ Watch Series</a>
+        {% else %}
+          <span class="browse-no-episodes">Episodes coming soon</span>
+        {% endif %}
+      </div>
+    </div>
+  </section>
 
-<div class="row">
-{% for i in list%}
-
-{% include "list-inline.html" with object=i %}
-
-
-{%endfor%}
-</div>
-</div>
-</div>
-<style>
-.cont {
-  position: relative;
-  color: white;
-}
-.poster{
-    max-width:100%;
-    height: auto;
-    width: 100%;
-    bottom: auto;
-    
-    filter: blur(10px);
-  }
-
-  .cent {
-  
-    position: absolute;
-    
-  top: 8px;
-  left: 30px;
-}
-
-  </style>
-{%endblock%}
+  <section class="browse-episode-section" aria-labelledby="browse-episodes-title">
+    <div class="browse-episode-heading">
+      <div>
+        <span class="eyebrow">Explore the story</span>
+        <h2 id="browse-episodes-title">Episodes</h2>
+      </div>
+      {% if season_options|length > 2 %}
+      <nav class="browse-season-tabs" aria-label="Filter episodes by season">
+        {% for option in season_options %}
+          <a href="?season={{ option.value }}" class="browse-season-tab{% if active_season == option.value %} active{% endif %}"{% if active_season == option.value %} aria-current="page"{% endif %}>{{ option.label }}</a>
+        {% endfor %}
+      </nav>
+      {% endif %}
+    </div>
+    <div class="browse-episode-grid">
+      {% for i in list %}{% include "browse-episode-card.html" with object=i %}{% empty %}<p class="browse-episodes-empty">No episodes are available for this season.</p>{% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

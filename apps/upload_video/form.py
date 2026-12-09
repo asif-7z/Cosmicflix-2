@@ -8,12 +8,16 @@ from django.contrib.auth import authenticate
 class SeriesModel(forms.ModelForm):
     class Meta:
         model = Series_Name
-        fields = ['Name','poster','type','genre','detail']
+        fields = ['Name','poster','backdrop','type','genre','detail']
 
 class upload(forms.ModelForm):
     class Meta:
         model = video
-        fields = ['title','slug','file','image','content']
+        fields = [
+            'title', 'slug', 'file', 'image', 'content', 'season_number',
+            'episode_number', 'intro_start_seconds', 'intro_end_seconds',
+            'recap_start_seconds', 'recap_end_seconds',
+        ]
 
         def clean(self):
             cleaned_data = super().clean()
@@ -84,6 +88,3 @@ class LoginForm(forms.Form):
 
     def get_user(self):
         return getattr(self, 'user', None)
-       
-
-            

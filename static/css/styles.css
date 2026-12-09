@@ -333,3 +333,17 @@ svg {
 ::-webkit-scrollbar-track {
   background-color: #f1f1f1;   /* Background color of the track */
 }
+.poster-fallback,
+.detail-poster-fallback {
+  align-items: center;
+  background: #1c1c1c;
+  color: #b3b3b3;
+  display: flex;
+  justify-content: center;
+  min-height: 240px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.poster-fallback { aspect-ratio: 2 / 3; width: 100%; }
+.detail-poster-fallback { min-height: 420px; }

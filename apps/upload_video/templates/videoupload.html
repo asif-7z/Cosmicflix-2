@@ -1,35 +1,82 @@
-{% extends "base.html"%}
-{%block asif%}
-<style>
-   .clr{
-    background-color: aliceblue;
-    border-radius: 25px;
-    justify-items:center;
-    padding-top: 20px;
-    padding-bottom: 20px;
-    
-   }
-
-   .clr button{
-    margin-left: 40%;
-   }
-   
-</style>
-
+{% extends "base.html" %}
+{% load static %}
+{% block asif %}
 {% if user.is_superuser %}
-<div class="clr">
-<form method="POST" enctype='multipart/form-data' action=".">{% csrf_token%}
-{{poster}}
-{{file}}
-        <br>
-<button type="submit" class="btn btn-success" >upload</button>
-</form>
-{%else%}
-<script type="text/javascript">
-    window.location.href = "/";
-    </script>
-{%endif%}
-</div>
+<main class="cf-upload-page" id="tmdb-metadata-workflow"
+  data-search-url="{% url 'tmdb_search' %}"
+  data-details-template="{% url 'tmdb_details' media_type='movie' tmdb_id=0 %}"
+  data-enrich-url="{% url 'tmdb_enrich' %}">
+  <header class="cf-upload-heading">
+    <span class="eyebrow">Content Studio</span>
+    <h1>Upload Content</h1>
+    <p>Find verified title information, enrich it for CosmicFlix search, then review and upload.</p>
+  </header>
 
+  <section class="cf-tmdb-panel" aria-labelledby="tmdb-title">
+    <div class="cf-upload-section-heading">
+      <div><span class="eyebrow">Metadata assistant</span><h2 id="tmdb-title">Find a title on TMDB</h2></div>
+      <span class="cf-tmdb-source-note">API credentials stay on the server</span>
+    </div>
+    <div class="cf-tmdb-search-fields">
+      <label>Content type
+        <select id="tmdb-type"><option value="movie">Movie</option><option value="series">TV series</option></select>
+      </label>
+      <label>Title
+        <input id="tmdb-query" type="search" autocomplete="off" placeholder="Search a movie or series title" required>
+      </label>
+      <label>Year <span class="cf-optional">(optional)</span>
+        <input id="tmdb-year" type="number" min="1800" max="2200" placeholder="e.g. 2024">
+      </label>
+      <button class="cf-action-primary" id="tmdb-search" type="button">Search TMDB</button>
+    </div>
+    <p class="cf-tmdb-status" id="tmdb-status" role="status" aria-live="polite"></p>
+    <div class="cf-tmdb-results" id="tmdb-results" aria-label="TMDB search results"></div>
 
-{%endblock%}
+    <div class="cf-tmdb-selected" id="tmdb-selected" hidden>
+      <img id="tmdb-poster-preview" alt="Selected TMDB poster preview" loading="lazy">
+      <div class="cf-tmdb-selected-copy">
+        <h3 id="tmdb-selected-title"></h3>
+        <p id="tmdb-selected-facts"></p>
+        <p id="tmdb-selected-credits"></p>
+        <p id="tmdb-selected-seasons"></p>
+        <button class="cf-action-secondary" id="tmdb-enrich" type="button">Generate AI enrichment</button>
+      </div>
+      <img class="cf-tmdb-backdrop-preview" id="tmdb-backdrop-preview" alt="Selected TMDB backdrop preview" loading="lazy" hidden>
+    </div>
+
+    <div class="cf-ai-fields" id="tmdb-ai-fields" hidden>
+      <h3>AI enrichment <span>Review and edit before saving</span></h3>
+      <label>Short description<input name="ai_short_description" form="upload-content-form" maxlength="320"></label>
+      <label>Semantic description<textarea name="ai_semantic_description" form="upload-content-form" rows="3" maxlength="2000"></textarea></label>
+      <label>Mood<input name="ai_mood" form="upload-content-form" maxlength="320"></label>
+      <label>Themes<input name="ai_themes" form="upload-content-form" placeholder="Comma-separated themes"></label>
+      <label>Keywords<input name="ai_keywords" form="upload-content-form" placeholder="Comma-separated keywords"></label>
+      <label>Story elements<input name="ai_story_elements" form="upload-content-form" placeholder="Comma-separated story elements"></label>
+      <label>Content tags<input name="ai_content_tags" form="upload-content-form" placeholder="Comma-separated tags"></label>
+      <label>Recommendation cues<input name="ai_recommendation_context" form="upload-content-form" placeholder="Comma-separated similarity cues"></label>
+    </div>
+    <input type="hidden" id="tmdb-metadata" name="tmdb_metadata" form="upload-content-form">
+  </section>
+
+  <form id="upload-content-form" class="cf-upload-form" method="POST" enctype="multipart/form-data" action=".">
+    {% csrf_token %}
+    {% if poster.non_field_errors %}<div class="cf-upload-errors">{{ poster.non_field_errors }}</div>{% endif %}
+    <section class="cf-upload-form-section">
+      <div class="cf-upload-section-heading"><div><span class="eyebrow">Catalog record</span><h2>Title information</h2></div></div>
+      {{ poster.as_p }}
+    </section>
+    <section class="cf-upload-form-section">
+      <div class="cf-upload-section-heading"><div><span class="eyebrow">Media</span><h2>Video upload</h2></div></div>
+      {{ file.as_p }}
+    </section>
+    <div class="cf-upload-submit-row">
+      <p>Content is saved only after you review the details and submit this form.</p>
+      <button class="cf-action-primary" type="submit">Save and upload</button>
+    </div>
+  </form>
+</main>
+<script src="{% static 'js/tmdb-metadata.js' %}" defer></script>
+{% else %}
+<div class="cf-upload-forbidden">Content uploads are available to administrators only.</div>
+{% endif %}
+{% endblock %}

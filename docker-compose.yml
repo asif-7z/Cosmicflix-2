@@ -12,5 +12,8 @@ services:
       - ./src/db.sqlite3:/app/src/db.sqlite3
 
       # Preserve your existing uploaded images and videos
-      - ./static_cdn/media:/app/static_cdn/media
+      - ./static_cdn/media:/app/media
+
+      # Keep subtitle tracks persistent and outside the public media directory
+      - ./static_cdn/private-media:/app/static_cdn/private-media
     restart: unless-stopped

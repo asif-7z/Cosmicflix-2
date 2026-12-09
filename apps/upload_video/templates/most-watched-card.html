@@ -1,0 +1,13 @@
+<article class="most-watched-card">
+  <a href="/{{ movie.detail_url }}/" class="most-watched-link" aria-label="View {{ movie.Name }} details">
+    <div class="most-watched-art">
+      {% if movie.poster %}<img src="{{ movie.poster.url }}" alt="{{ movie.Name }} poster" loading="lazy" decoding="async">
+      {% else %}<span class="most-watched-fallback">{{ movie.Name|default:"CosmicFlix" }}</span>{% endif %}
+    </div>
+    <div class="most-watched-copy">
+      <strong>{{ movie.Name }}</strong>
+      <span>{{ movie.type|title }}{% if movie.genre %} · {{ movie.genre }}{% endif %}</span>
+      <small>{{ movie.count_views|default:0 }} views</small>
+    </div>
+  </a>
+</article>

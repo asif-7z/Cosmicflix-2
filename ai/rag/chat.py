@@ -1,6 +1,7 @@
 
 import json
 import re
+import time
 
 from .search_movies import CosmicFlixSearch
 from .llm import generate_text
@@ -59,10 +60,14 @@ def get_combined_response(question, search_engine):
     """
 
     # Step 1: Search the existing CosmicFlix FAISS index.
-    results = search_engine.search(
-        question,
-        top_k=5
-    )
+    search_start = time.perf_counter()
+
+    results = search_engine.search(question, top_k=5)
+
+    search_time = time.perf_counter() - search_start
+
+    print(f"[COSMO] FAISS search time: {search_time:.3f} sec")
+    print(f"[COSMO] Retrieved titles: {len(results)}")
 
     catalog_context = build_context(results)
 
@@ -74,53 +79,58 @@ def get_combined_response(question, search_engine):
 
     # Step 3: Ask Gemma to select catalog titles and suggest
     # additional titles outside the CosmicFlix catalog.
+
     prompt = f"""
-You are Cosmo, the AI entertainment assistant for CosmicFlix.
+You are Cosmo, the recommendation assistant for CosmicFlix.
 
-The user wants movie or series recommendations.
+Recommend movies or series based on the user's request.
 
-COSMICFLIX CATALOG SEARCH RESULTS:
+CATALOG SEARCH RESULTS:
 {catalog_context}
 
 USER QUESTION:
 {question}
 
-Return ONLY valid JSON in this exact structure:
-
+Return ONLY valid JSON using this exact structure:
 {{
     "catalog_recommendations": [
         {{
-            "title": "Exact title from catalog",
-            "reason": "Short recommendation reason"
+            "title": "Exact catalog title",
+            "reason": "Short reason"
         }}
     ],
     "external_recommendations": [
         {{
-            "title": "Title outside the CosmicFlix catalog",
+            "title": "External title",
             "type": "movie or series",
-            "reason": "Short recommendation reason"
+            "reason": "Short reason"
         }}
     ]
 }}
 
-STRICT RULES:
-- Catalog recommendations MUST use exact titles from the catalog search results.
-- Never invent a catalog title.
-- External recommendations must be different titles, not present in the catalog.
-- Suggest real movies or series you know about.
-- Do not invent actors, ratings, release dates, or factual details.
-- Respect whether the user requested movies or series.
-- Do not repeat titles.
-- Give at most 3 catalog recommendations and 3 external recommendations.
-- If no catalog title is relevant, return an empty catalog_recommendations list.
-- If you cannot suggest external titles confidently, return an empty external_recommendations list.
-- Do not include Markdown or text outside the JSON.
+
+RULES:
+- Return at most 3 catalog and 2 external recommendations.
+- Catalog titles must exactly match the supplied search results.
+- External titles must not exist in the CosmicFlix catalog.
+- Recommend real titles only.
+- Respect the requested movie or series type.
+- Never repeat titles.
+- Keep reasons to 3-5 words.
+- Use empty arrays when no suitable recommendations exist.
+- Return compact JSON only, without Markdown or extra text.
+
 """
 
     response = generate_text(
         prompt,
-        max_new_tokens=450
+        max_new_tokens=240
     )
+    
+    print("\n========== COSMO RAW MODEL OUTPUT ==========")
+    print(response)
+    print("============================================\n")
+
 
     data = parse_json_response(response)
 
@@ -240,21 +250,21 @@ STRICT RULES:
     return "\n".join(output)
 
 
+
 def get_cosmo_response(question, search_engine, history=None):
-    """Route general questions and entertainment requests."""
+
+    quick_response = get_quick_response(question)
+
+    if quick_response is not None:
+        return quick_response
 
     intent = classify_intent(question, history)
 
     if intent == "movie":
-        return get_combined_response(
-            question,
-            search_engine
-        )
+        return get_combined_response(question, search_engine)
 
-    return get_general_response(
-        question,
-        history
-    )
+    return get_general_response(question, history)
+
 
 
 def main():
@@ -312,3 +322,30 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+import re
+
+QUICK_RESPONSES = {
+    "hi": "Hey! 👋 I'm Cosmo. What would you like to watch today?",
+    "hello": "Hello! 👋 Welcome to CosmicFlix. How can I help?",
+    "hey": "Hey there! 🍿 Ready to discover something to watch?",
+    "hi cosmo": "Hey! 👋 What are we watching today?",
+    "hello cosmo": "Hello! 👋 I'm here to help you discover movies and series.",
+    "thanks": "You're welcome! 😊 Happy watching!",
+    "thank you": "You're welcome! 🍿",
+    "thanks cosmo": "Anytime! 😊",
+    "bye": "Goodbye! 👋 See you on CosmicFlix!",
+    "goodbye": "See you next time! 👋",
+}
+
+
+def get_quick_response(question):
+    normalized = re.sub(
+        r"[^\w\s]",
+        "",
+        question.lower()
+    ).strip()
+
+    return QUICK_RESPONSES.get(normalized)

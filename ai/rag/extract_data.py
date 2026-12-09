@@ -52,6 +52,21 @@ def extract_movies():
         Related Videos: {", ".join(video_titles) if video_titles else "None"}
         """
 
+        approved_metadata = item.metadata if isinstance(item.metadata, dict) else {}
+        ai_metadata = approved_metadata.get("ai", {})
+        if isinstance(ai_metadata, dict):
+            semantic_fields = [
+                ai_metadata.get("short_description", ""),
+                ai_metadata.get("semantic_description", ""),
+                ai_metadata.get("mood", ""),
+                ", ".join(ai_metadata.get("themes", [])) if isinstance(ai_metadata.get("themes"), list) else "",
+                ", ".join(ai_metadata.get("keywords", [])) if isinstance(ai_metadata.get("keywords"), list) else "",
+                ", ".join(ai_metadata.get("story_elements", [])) if isinstance(ai_metadata.get("story_elements"), list) else "",
+                ", ".join(ai_metadata.get("content_tags", [])) if isinstance(ai_metadata.get("content_tags"), list) else "",
+                ", ".join(ai_metadata.get("recommendation_context", [])) if isinstance(ai_metadata.get("recommendation_context"), list) else "",
+            ]
+            text += "\nApproved semantic metadata: " + " ".join(value for value in semantic_fields if value)
+
         documents.append({
             "id": item.id,
             "title": item.Name or "Unknown",
@@ -59,6 +74,7 @@ def extract_movies():
             "genre": item.genre or "",
             "description": item.detail or "",
             "videos": video_titles,
+            "metadata": approved_metadata,
             "text": " ".join(text.split())
         })
 

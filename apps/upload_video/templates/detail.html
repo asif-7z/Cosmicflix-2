@@ -1,54 +1,25 @@
-{% extends "base.html"%}
-
+{% extends "base.html" %}
 {% block asif %}
-
-
-{%for i in detail%}
-
-
-
-
-
-<div class="card bg-dark text-white">
-    <img class="card-img" src="{{i.poster.url}}" alt="Card image">
-    <div class="card-img-overlay">
-      <div style="text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7)">
-      <h5 class="card-title">{{i.Name}}</h5>
-      <p class="card-text">{{i.detail}}</p>
-      <p class="card-text">{{i.time_stamp}}</p>
-      <!-- <h3>Ratings: {{rating}}</h3>
-      <h4>Votes :{{votes}}</h4> -->
-      
-      <p><h4>Genre:</h4> {{i.genre}}</p>
-    </div>
-      <a href="https://www.imdb.com/title/tt{{linkid}}/"><button class="btn btn-warning">IMDB</button></a>
-
-    
-
-      {% if i.type == "movie" %}
-      <a href="/play/{{url}}/"><button type="button" class="btn btn-warning">Watch Now</button></a>
-      {% else%}
-       <a href="episodes/"><button type="button"  class="btn btn-warning">Watch Now</button></a>
-      {%if user.is_superuser%}
-      <a href="/{{i.Name}}/update/"><button class="btn btn-success">upload</button></a>
-      {%endif%}
-      {%endif%}
-      <br>
-      <br>
-
-      {% if response == "Added" %}
-      <form method="post" action=".">{% csrf_token %}
-      <button type="submit" class="btn btn-success">{{response}}</button>
-      </form>
-      {% else %}
-      <form method="post" action=".">{% csrf_token %}
-      <button type="submit" class="btn btn-primary">{{response}}</button>
-      </form>
-      {%endif%}
+{% for i in detail %}
+<section class="title-detail">
+  <section class="title-detail-hero">
+    {% if i.poster %}<img class="title-detail-art" src="{{ i.poster.url }}" alt="" loading="eager">{% endif %}
+    <div class="title-detail-shade"></div>
+    <div class="title-detail-copy">
+      <span class="eyebrow">{{ i.type|title }}</span>
+      <h1>{{ i.Name }}</h1>
+      {% if i.genre %}<p class="title-detail-genre">{{ i.genre }}</p>{% endif %}
+      {% if i.detail %}<p class="title-detail-description">{{ i.detail }}</p>{% endif %}
+      <p class="title-detail-year">Added {{ i.time_stamp|date:"Y" }}</p>
+      <div class="title-detail-actions">
+        {% if i.type == "movie" %}<a class="cf-action-primary" href="/play/{{ url }}/">Watch now</a>
+        {% else %}<a class="cf-action-primary" href="episodes/">Browse episodes</a>{% if user.is_superuser %}<a class="cf-action-secondary" href="/{{ i.Name }}/update/">Upload episode</a>{% endif %}{% endif %}
+        {% if linkid %}<a class="cf-action-secondary" href="https://www.imdb.com/title/tt{{ linkid }}/" target="_blank" rel="noopener">IMDb</a>{% endif %}
+        <form method="post" action=".">{% csrf_token %}<button class="cf-action-secondary" type="submit">{% if response == "Added" %}Remove from My List{% else %}{{ response|default:"Add to My List" }}{% endif %}</button></form>
       </div>
-</div>  
-
-
-{%endfor%}
-
-{%endblock%} 
+    </div>
+  </section>
+</section>
+{% endfor %}
+{% include "reviews/section.html" %}
+{% endblock %}

@@ -55,7 +55,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'upload_video','search','mylist','watchhistory',
-    'rest_framework'
+    'rest_framework',
+    'cosmo',
 ]
 
 MIDDLEWARE = [
@@ -143,12 +144,21 @@ STATICFILES_DIRS = [
 ]
 
 
-MEDIA_ROOT = os.environ.get(
-    "MEDIA_ROOT",
-    BASE_DIR / "static_cdn" / "media"
-)
+_configured_media_root = os.environ.get("MEDIA_ROOT")
+# Docker's /app/media setting is also loaded from src/.env during native
+# Windows development. Map that container path to the persistent local folder.
+if os.name == "nt" and _configured_media_root == "/app/media":
+    _configured_media_root = str(BASE_DIR / "static_cdn" / "media")
+MEDIA_ROOT = Path(_configured_media_root or BASE_DIR / "static_cdn" / "media")
 
 MEDIA_URL = '/media/'
+PRIVATE_SUBTITLE_ROOT = Path(os.environ.get(
+    "PRIVATE_SUBTITLE_ROOT",
+    BASE_DIR / "static_cdn" / "private-media",
+))
+FFMPEG_BINARY = os.environ.get("FFMPEG_BINARY", "ffmpeg")
+FFPROBE_BINARY = os.environ.get("FFPROBE_BINARY", "ffprobe")
+TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "")
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 

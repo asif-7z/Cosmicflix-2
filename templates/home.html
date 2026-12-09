@@ -1,113 +1,158 @@
-{% extends "base.html"%}
-{% block asif%}
-
-
+{% extends "base.html" %}
 {% load static %}
 
-
-</style>
-<div class="sz">
-  <div class="bck">
-    <h1 class="hd">New Release</h1>
-    <div class="pd" style="padding: 30px; padding-top: 1%; margin-right: 49%; padding-bottom: 1%;">
-    <div id="carouselExampleFade" class="carousel slide carousel-fade" data-bs-ride="carousel">
+{% block asif %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/continue-watching.css' %}">
+<section class="cosmic-home">
+  {% if featured_items %}
+  <section class="featured" aria-label="Featured titles">
+    {% if featured_items|length > 1 %}
+    <div id="featuredCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="8000" data-bs-pause="hover">
+    {% else %}
+    <div id="featuredCarousel" class="carousel slide">
+    {% endif %}
       <div class="carousel-inner">
-        <div class="carousel-item active">
-          <img src="{{cars.poster1.p}}" style="border-radius: 25px;" class="d-block w-100" alt="...">
-             </div>
-        <div class="carousel-item">
-          <img src="{{cars.poster2.p}}" style="border-radius: 25px;" class="d-block w-100" alt="...">
-        </div>
-        <div class="carousel-item">
-          <img src="{{cars.poster3.p}}"  style="border-radius: 25px;" class="d-block w-100" alt="...">
-        </div>
+        {% for entry in featured_items %}
+        <article class="carousel-item{% if forloop.first %} active{% endif %}">
+          <div class="featured-slide">
+            {% if entry.series.poster %}
+            <img class="featured-art" src="{{ entry.series.poster.url }}" alt=""{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+            {% endif %}
+            <div class="featured-shade"></div>
+            <div class="featured-copy">
+              <span class="eyebrow">Featured on CosmicFlix</span>
+              <h1>{{ entry.series.Name|default:"Untitled" }}</h1>
+              <div class="featured-tags">
+                <span>{{ entry.series.get_type_display }}</span>
+                {% if entry.series.genre %}<span>{{ entry.series.genre }}</span>{% endif %}
+              </div>
+              {% if entry.series.detail %}<p>{{ entry.series.detail|truncatewords:32 }}</p>{% endif %}
+              <div class="featured-actions">
+                {% if entry.video %}
+                <a class="button-primary" href="/play/{{ entry.video.slug }}/">Watch Now</a>
+                {% endif %}
+                <a class="button-secondary" href="/{{ entry.series.detail_url }}/">More Info</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
       </div>
-      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleFade" data-bs-slide="prev">
+      {% if featured_items|length > 1 %}
+      <button class="carousel-control-prev featured-control" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev" aria-label="Previous featured title">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Previous</span>
       </button>
-      <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleFade" data-bs-slide="next">
+      <button class="carousel-control-next featured-control" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next" aria-label="Next featured title">
         <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Next</span>
       </button>
+      {% endif %}
     </div>
+  </section>
+  {% else %}
+  <section class="featured featured-empty" aria-label="Featured titles">
+    <div class="featured-copy">
+      <span class="eyebrow">COSMICFLIX</span>
+      <h1>Your next favorite is waiting.</h1>
+      <p>New movies and series will appear here as they are added.</p>
     </div>
-    <div class="vertical-line"></div>
-    <br>
-    <br>
-    
-    <div class="hel">
-      {% for h in hist %}
-      {% include "home-inline.html" with i=h.video_name.series %}
-      {%endfor%}
-      {% if user.is_active %}
-          {% if lst_p == "no history" %}
-            <h1 style="text-transform: capitalize;">Welcome {{user.first_name}}</h1>
-          {% else %}
-            <a href="/play/{{lst_p}}"><button class="hist">Continue watching. . .</button></a>
-            <a href="/history/"><button class="hist">History</button></a>
-          {%endif%}
-      {%else%}
-          <h1>Login <br>to get full Access to Website</h1>
-      {%endif%}
+  </section>
+  {% endif %}
+
+  {% if user.is_authenticated %}
+  <div class="home-utility-row">
+    <p>Welcome back{% if user.first_name %}, {{ user.first_name }}{% endif %}.</p>
+    <a href="/history/">View watch history</a>
+  </div>
+  {% endif %}
+
+  {% if continue_watching %}
+  <section class="home-section" aria-labelledby="continue-heading">
+    <div class="section-heading">
+      <div><span class="eyebrow">Pick up where you left off</span><h2 id="continue-heading">Continue Watching</h2></div>
+      <a href="/history/">Full history <span aria-hidden="true">›</span></a>
     </div>
+    <div class="continue-row">
+      {% for entry in continue_watching %}
+      <article class="continue-card" data-progress-card>
+        <a class="continue-card-link" href="/play/{{ entry.video_name.slug }}/">
+          <div class="continue-art">
+            {% if entry.video_name.image %}
+            <img src="{{ entry.video_name.image.url }}" alt="" loading="lazy" decoding="async">
+            {% elif entry.video_name.series.poster %}
+            <img src="{{ entry.video_name.series.poster.url }}" alt="" loading="lazy" decoding="async">
+            {% else %}
+            <span class="art-fallback">{{ entry.video_name.title|default:"CosmicFlix" }}</span>
+            {% endif %}
+            <span class="continue-play" aria-hidden="true">▶</span>
+          </div>
+          <div class="continue-card-copy">
+            <strong>{% if entry.video_name.series %}{{ entry.video_name.series.Name }}{% else %}{{ entry.video_name.title }}{% endif %}</strong>
+            <span>{{ entry.video_name.title }}{% if entry.video_name.season_number != None %} · S{{ entry.video_name.season_number }}{% if entry.video_name.episode_number != None %} E{{ entry.video_name.episode_number }}{% endif %}{% endif %}</span>
+          </div>
+          <div class="continue-progress-track" role="progressbar" aria-label="{{ entry.progress_percent }}% watched" aria-valuenow="{{ entry.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+            <span style="width: {{ entry.progress_percent }}%"></span>
+          </div>
+        </a>
+        <form class="continue-remove-form" data-progress-remove action="{% url 'watch_progress' entry.video_name.id %}" method="post">
+          {% csrf_token %}
+          <button type="submit" aria-label="Remove {{ entry.video_name.title }} from Continue Watching" title="Remove from Continue Watching">×</button>
+        </form>
+      </article>
+      {% endfor %}
     </div>
-</div>
+  </section>
+  {% endif %}
 
-<style>
-  
-  .hist{
-    border-radius: 25px;
-    border: none;
-    background-color: rgba(181, 174, 174, 0.473);
-    color: white;
-    padding: 2%;
-  }
-</style>
+  {% if most_watched %}
+  <section class="home-section" aria-labelledby="most-watched-heading">
+    <div class="section-heading">
+      <div><span class="eyebrow">Based on title views</span><h2 id="most-watched-heading">Most Watched</h2></div>
+      <a href="/most_watched/">View all <span aria-hidden="true">â€º</span></a>
+    </div>
+    <div class="media-row most-watched-home-row">
+      {% for movie in most_watched %}{% include "most-watched-card.html" with movie=movie %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
-<!-- {% load static %}
-<img  id="backg" src="{% static 'images/background.jpg' %}"> -->
-<!-- <p id="devil">0</p> -->
-<br>
-<div class="bck">
-  <h1 class="hd">All</h1>
-  <div class="pd" style="padding: 45px; padding-top: 1%; padding-bottom: 1%;">
-<!-- <a href="/admin/"><button>admin</button></a> -->
+  {% if movies %}
+  <section class="home-section" aria-labelledby="movies-heading">
+    <div class="section-heading">
+      <div><span class="eyebrow">Handpicked for your next movie night</span><h2 id="movies-heading">Popular Movies</h2></div>
+      <a href="/category/movie/">Explore movies <span aria-hidden="true">›</span></a>
+    </div>
+    <div class="media-row">
+      {% for media in movies %}{% include "home-media-card.html" with media=media %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
-<!-- <input type="text" id="listitem"> -->
-<!-- <p id ="usernameerror">this is not valid username</p>
-<button id="non">click</button> -->
-<!-- <div id="fn"> -->
-  <!-- <li id="item1">list1</li>
-<li id="item2">list2</li> -->
-<!-- <h1 id="titl">welcome<p>
-  to my website
-</p></h1> -->
-<!-- </div> -->
-<!-- <h1 id="asf">hello</h1> -->
-<h1>{{url.get_url}}</h1>
+  {% if tv_series %}
+  <section class="home-section" aria-labelledby="series-heading">
+    <div class="section-heading">
+      <div><span class="eyebrow">Stories worth staying in for</span><h2 id="series-heading">TV Series</h2></div>
+      <a href="/category/series/">Explore series <span aria-hidden="true">›</span></a>
+    </div>
+    <div class="media-row">
+      {% for media in tv_series %}{% include "home-media-card.html" with media=media %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
-<div class="row">
-{%for i in poster%}
-{% include "home-inline.html" with i=i %}
-
-<!-- <h1>{{i.Name}}</h1><a href="/Bleach/episodes/">
-<img src="{{i.poster.url}}"></a> -->
-{%endfor%}
-</div>
-
-<h1>{{main.get_url}}</h1>
-
-</div>
-</div>
-
-<style>
-  .hd
-  {
-    color: white;
-    margin-left: 5%;
-    
-  }
-</style>
-
-{%endblock%} 
+  {% if user.is_authenticated and saved_titles %}
+  <section class="home-section" aria-labelledby="my-list-heading">
+    <div class="section-heading">
+      <div><span class="eyebrow">Your personal collection</span><h2 id="my-list-heading">My List</h2></div>
+      <a href="/mylist/">View My List <span aria-hidden="true">›</span></a>
+    </div>
+    <div class="media-row">
+      {% for saved in saved_titles %}
+        {% if saved.my_list %}{% include "home-media-card.html" with media=saved.my_list %}{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</section>
+<script src="{% static 'js/continue-watching.js' %}" defer></script>
+{% endblock %}

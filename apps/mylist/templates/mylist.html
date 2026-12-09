@@ -1,25 +1,7 @@
 {% extends "base.html" %}
-
 {% block asif %}
-
-<style>
-    .bki{
-        padding-bottom: 20%;
-    }
-</style>
-<div class="bki">
-<br>
-
-<div class="row">
-    <h2 style="text-align: center;">My list:</h2>
-    <br>
-    <br>
-{%for list in ml %}
-
-{% include "home-inline.html" with i=list.my_list %}
-
-{%endfor%}
+<section class="page-heading"><span class="eyebrow">Your collection</span><h1>My List</h1><p>Titles you have saved to watch later.</p></section>
+<div class="title-grid">
+  {% for entry in ml %}{% include "home-inline.html" with i=entry.my_list %}{% empty %}<p class="empty-state">Your list is empty. Save a title from its detail page to find it here.</p>{% endfor %}
 </div>
- </div>
-
 {% endblock %}

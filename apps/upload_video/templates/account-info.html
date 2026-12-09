@@ -1,135 +1,14 @@
 {% extends "base.html" %}
-
 {% block asif %}
-
-<div class="bki">
-  <br><br><br>
-<div class="infocard1">
-  <div class="title">
-    <p class="heading">Account Info</p>
-    <!-- <p class="desc">joined</p> -->
-  </div>
-  <div class="wrapper">
-    <div class="color black">
-      Username
-      <span class="hex">{{profile}}</span>
-    </div>
-   
-    <div class="color chinese-black">
-      Email
-      <span class="hex">{{profile.email}}</span>
-    </div>
-     <div class="color chinese-black">
-      First name
-      <span class="hex">{{profile.first_name}}</span>
-    </div>
-    <div class="color chinese-black">
-      Last name
-      <span class="hex">{{profile.last_name}}</span>
-    </div>
-    <div class="color eerie-black">
-      Joined date
-      <span class="hex">{{profile.date_joined|date}}</span>
-    </div>
-   
-  </div>
-</div>
-<br><br><br>
-</div>
-
-
-<style>
-.infocard1 {
-  width: 500px;
-  height: 450px;
-  margin-left : 35%;
-  border-radius: 25px;
-  background-color:#2e2e2e;
-  --black: #000000;
-  --ch-black: #141414;
-  --eer-black: #1b1b1b;
-  --night-rider: #2e2e2e;
-  --white: #ffffff;
-  --af-white: #f3f3f3;
-  --ch-white: #e1e1e1;
-  font-family: Helvetica, sans-serif;
-}
-
-.wrapper {
-  margin: 3rem auto;
-  width: 350px;
-  font-size: small;
-}
-
-.title {
-  text-align: center;
-  color: #1b1b1b;
-}
-
-.heading {
-  font-weight: bold;
-  letter-spacing: 7px;
-  font-size: 1.5rem;
-  position: relative;
-  margin-top: 20px;
-  margin-bottom: 7px;
-  color: #e1e1e1;
-}
-
-.heading::before {
-  content: '';
-  /* position: absolute; */
-  inset: 0;
-  background: #e8e8e8;
-  z-index: -1;
-  filter: blur(50px);
-  height: 50px;
-}
-
-.color {
-  padding: 10px 20px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-}
-
-.hex {
-  text-align: start;
-  font-family: monospace;
-  /* text-transform: uppercase; */
-}
-
-.black {
-  background: var(--black);
-  color: var(--ch-white);
-  border-top-left-radius: 5px;
-  border-top-right-radius: 5px;
-}
-
-.eerie-black {
-  background: var(--ch-black);
-  color: var(--ch-white);
-}
-
-.chinese-black {
-  background: var(--eer-black);
-  color: var(--ch-white);
-}
-
-
-.border {
-  color: var(--night-rider);
-  padding: 20px 20px;
-  text-align: center;
-}
-
-.border span {
-  border-radius: 5px;
-  color: var(--ch-white);
-  padding: 2px 4px;
-  background-color: var(--night-rider);
-}
-</style>
-{%endblock%}
-
-
+<section class="page-heading"><span class="eyebrow">Profile</span><h1>Account information</h1><p>Your account details.</p></section>
+<section class="account-info-card">
+  <dl>
+    <div><dt>Username</dt><dd>{{ profile.username }}</dd></div>
+    <div><dt>Email</dt><dd>{{ profile.email|default:"Not provided" }}</dd></div>
+    <div><dt>First name</dt><dd>{{ profile.first_name|default:"—" }}</dd></div>
+    <div><dt>Last name</dt><dd>{{ profile.last_name|default:"—" }}</dd></div>
+    <div><dt>Member since</dt><dd>{{ profile.date_joined|date }}</dd></div>
+  </dl>
+  <a class="cf-action-secondary" href="/settings/">Back to settings</a>
+</section>
+{% endblock %}

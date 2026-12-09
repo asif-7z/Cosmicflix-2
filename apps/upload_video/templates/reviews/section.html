@@ -1,0 +1,66 @@
+<section class="cf-reviews" id="reviews" aria-labelledby="cf-reviews-title">
+  <div class="cf-reviews-heading">
+    <div>
+      <span class="eyebrow">Community</span>
+      <h2 id="cf-reviews-title">Ratings &amp; Reviews</h2>
+    </div>
+    <div class="cf-review-summary" aria-label="Average rating {{ review_average|floatformat:1 }} out of 5 from {{ review_count }} reviews">
+      <strong>{{ review_average|floatformat:1 }} <span aria-hidden="true">★</span></strong>
+      <small>{{ review_count }} review{{ review_count|pluralize }}</small>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="cf-review-messages" aria-live="polite">
+      {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if user.is_authenticated %}
+    <form class="cf-review-form" id="cf-review-form" method="post" action="{% url 'review_submit' review_target.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <fieldset class="cf-review-stars">
+        <legend>{% if user_review %}Update your rating{% else %}Your rating{% endif %}</legend>
+        <div class="cf-review-star-options">
+          {% for value in "12345" %}
+            <input type="radio" id="review-rating-{{ review_target.pk }}-{{ forloop.counter }}" name="rating" value="{{ forloop.counter }}" {% if user_review and user_review.rating == forloop.counter %}checked{% endif %} required>
+            <label for="review-rating-{{ review_target.pk }}-{{ forloop.counter }}" aria-label="{{ forloop.counter }} star{{ forloop.counter|pluralize }}">★</label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <label class="cf-review-comment-label" for="review-comment-{{ review_target.pk }}">Your review</label>
+      <textarea id="review-comment-{{ review_target.pk }}" name="comment" rows="4" maxlength="2000" required placeholder="Share what you thought about this title…">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+      <button class="cf-action-primary" type="submit">{% if user_review %}Update review{% else %}Submit review{% endif %}</button>
+    </form>
+  {% else %}
+    <p class="cf-review-login">Please <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">sign in</a> to leave a review.</p>
+  {% endif %}
+
+  <div class="cf-review-list">
+    {% for review in reviews %}
+      <article class="cf-review-card">
+        <header>
+          <div>
+            <strong>{{ review.user.username }}</strong>
+            <time datetime="{{ review.updated_at|date:'c' }}">{{ review.updated_at|date:"M j, Y" }}</time>
+          </div>
+          <span class="cf-review-card-rating" aria-label="{{ review.rating }} out of 5 stars">{{ review.rating }} <span aria-hidden="true">★</span></span>
+        </header>
+        <p>{{ review.comment|linebreaksbr }}</p>
+        {% if review.user_id == request.user.id %}
+          <div class="cf-review-actions">
+            <a class="cf-review-edit" href="#cf-review-form">Edit your review</a>
+            <form method="post" action="{% url 'review_delete' review.pk %}" class="cf-review-delete-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.path }}">
+              <button type="submit" class="cf-review-delete">Delete your review</button>
+            </form>
+          </div>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p class="cf-review-empty">No reviews yet. Be the first to share your thoughts.</p>
+    {% endfor %}
+  </div>
+</section>

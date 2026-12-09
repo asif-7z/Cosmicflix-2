@@ -3,11 +3,13 @@
   <head>
     {% load static %}
    
-      <title>Asif</title>
+      <title>CosmicFlix</title>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css">
       <link href="{% static 'css/styles.css'%}" rel="stylesheet">
+      <link href="{% static 'css/cosmic-nav.css' %}" rel="stylesheet">
+      <link href="{% static 'css/cosmic-redesign.css' %}" rel="stylesheet">
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
       <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
       <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
@@ -15,40 +17,27 @@
       
       
     </head>
-  <body style="background-color: rgb(43, 43, 43);">
+  <body class="cosmic-body">
     
     
   {% include "navbar.html" %}
    
-    <div class='container-fluid'>
+    <main class="cosmic-main">
+    <div class="container-fluid cosmic-page-content">
      
              {% block asif %}
              
              {% endblock %}
        
     </div>
+    </main>
     <br>
     <footer>
       <small>
-      <p>Author: ASIF<br>
-      <a href="www.gmail.com">© 2024 by Asif . Powered and secured by CosmicFlix</a></p>
-      <p>Contact</p>
+      <p><a href="{% url 'home' %}">CosmicFlix</a><br>
+      <span>Movies, series and stories worth staying in for.</span></p>
       </small>
     </footer>
-    <style>
-    footer {
-      margin-left: auto;
-      text-align: center;
-      padding: 10px;
-      background-color: rgba(0, 0, 0, 0.997);
-      color: white;
-    }
-    footer a{
-      text-decoration: none;
-      color:darkgray
-    }
-    </style>
-
     <script type="text/javascript" src="{% static 'js/file.js'%}"></script>
     <script type="text/javascript" src="{% static 'js/class.js'%}"></script>
 

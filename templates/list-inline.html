@@ -1,11 +1,9 @@
-
-<div class="col-8 col-md-auto mb-5 mx-auto">
-    <div class="card text-white bg-dark mb-3" style="width: 18rem;">
- <a href="{{object.get_url}}"> <img class="card-img-top" src="{{object.image.url}}" alt="Card image cap"></a>
-    <div class="card-body">
-      <p class="card-text"><a style="text-decoration: none; font-weight: bold; color:gray;" href="{{object.get_url}}">{{object.title}}</a></p>
-      <p class="card-text">{{object.content | truncatewords:15}}</p>
+<article class="episode-media-card">
+  <a href="{{ object.get_url }}" class="episode-media-link">
+    <div class="episode-media-art">
+      {% if object.image %}<img src="{{ object.image.url }}" alt="{{ object.title }}" loading="lazy" decoding="async">{% else %}<span>{{ object.title }}</span>{% endif %}
+      {% if object.season_number != None and object.episode_number != None %}<small>S{{ object.season_number }} · E{{ object.episode_number }}</small>{% endif %}
     </div>
-  </div>
-</div>
-
+    <div class="episode-media-copy"><strong>{{ object.title }}</strong>{% if object.content %}<p>{{ object.content|truncatewords:14 }}</p>{% endif %}</div>
+  </a>
+</article>

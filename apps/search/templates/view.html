@@ -1,30 +1,9 @@
-{% extends "base.html"%}
-
-{% block asif%}
-
-
-
+{% extends "base.html" %}
+{% block asif %}
+<section class="page-heading"><span class="eyebrow">Discover something new</span><h1>Search{% if query %}: “{{ query }}”{% endif %}</h1><p>Movies and series from the CosmicFlix library.</p></section>
 {% if query %}
-<p>you searched {{query}}</p>
-<h1 style="color: aliceblue; text-transform: capitalize; text-align: center;">you searched for "{{query}}"</h1>
-<div class="bki">
-  <br>
-<div class="row">
-{% for items in search %}
-
-
-{% include "home-inline.html" with i=items %}
-{%endfor%}
-</div>
-</div>
+<div class="title-grid">{% for items in search %}{% include "home-inline.html" with i=items %}{% empty %}<p class="empty-state">No titles found for “{{ query }}”.</p>{% endfor %}</div>
 {% else %}
-<h2 style="color: aliceblue;">Seems like you did not search anything....!</h2>
-
-<form class="d-flex" role="search" action="/search/">
-    <input class="form-control me-2" type="search"  name="q" placeholder="Search" aria-label="Search">
-    <button class="btn btn-outline-success" type="submit">Search</button>
-  </form>
-
-{%endif%}
-
+<form class="search-empty-form" role="search" action="/search/" method="get"><label for="page-search">Search movies and series</label><div><input id="page-search" class="form-control" type="search" name="q" placeholder="Try a title, genre or type"><button class="btn btn-warning" type="submit">Search</button></div></form>
+{% endif %}
 {% endblock %}

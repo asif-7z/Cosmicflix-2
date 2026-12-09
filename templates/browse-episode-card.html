@@ -1,0 +1,23 @@
+<article class="browse-episode-card">
+  <a href="{{ object.get_url }}" class="browse-episode-link">
+    <div class="browse-episode-art">
+      {% if object.thumbnail_url %}<img src="{{ object.thumbnail_url }}" alt="{{ object.title }}" loading="lazy" decoding="async">
+      {% elif object.image %}<img src="{{ object.image.url }}" alt="{{ object.title }}" loading="lazy" decoding="async">
+      {% elif series.poster %}<img src="{{ series.poster.url }}" alt="{{ object.title }}" loading="lazy" decoding="async">
+      {% else %}<span class="browse-episode-art-fallback">{{ object.title }}</span>{% endif %}
+      <span class="browse-episode-play" aria-hidden="true">▶</span>
+      {% if object.progress_percent and object.progress_percent < 95 %}
+        <span class="browse-episode-progress" role="progressbar" aria-label="{{ object.progress_percent }}% watched" aria-valuenow="{{ object.progress_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ object.progress_percent }}%"></span></span>
+      {% endif %}
+    </div>
+    <div class="browse-episode-copy">
+      <div class="browse-episode-meta">
+        <span>{% if object.season_number != None and object.episode_number != None %}S{{ object.season_number }} · E{{ object.episode_number|stringformat:"02d" }}{% else %}Episode{% endif %}</span>
+        {% if object.duration_label %}<small>{{ object.duration_label }}</small>{% endif %}
+      </div>
+      <h3>{{ object.title }}</h3>
+      {% if object.content %}<p>{{ object.content|truncatewords:24 }}</p>{% endif %}
+      {% if object.progress_percent and object.progress_percent < 95 %}<small class="browse-episode-resume">Continue · {{ object.progress_percent }}% watched</small>{% endif %}
+    </div>
+  </a>
+</article>

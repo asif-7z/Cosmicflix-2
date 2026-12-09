@@ -1,0 +1,23 @@
+<article class="media-card">
+  <a class="media-card-link" href="/{{ media.detail_url }}/" aria-label="More about {{ media.Name }}">
+    <div class="media-art">
+      {% if media.poster %}
+      <img src="{{ media.poster.url }}" alt="{{ media.Name }} poster" loading="lazy" decoding="async">
+      {% else %}
+      <div class="art-fallback" role="img" aria-label="No poster available for {{ media.Name }}">
+        <span>{{ media.Name|default:"CosmicFlix" }}</span>
+      </div>
+      {% endif %}
+      <div class="media-overlay">
+        <span class="media-type">{{ media.get_type_display }}</span>
+        <strong>{{ media.Name|default:"Untitled" }}</strong>
+        {% if media.detail %}<span>{{ media.detail|truncatewords:18 }}</span>{% endif %}
+        <span class="media-more">More info <span aria-hidden="true">›</span></span>
+      </div>
+    </div>
+    <div class="media-card-meta">
+      <strong>{{ media.Name|default:"Untitled" }}</strong>
+      {% if media.genre %}<span>{{ media.genre }}</span>{% endif %}
+    </div>
+  </a>
+</article>
